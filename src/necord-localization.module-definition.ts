@@ -17,7 +17,9 @@ export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } =
 			(definition, extras) => {
 				const adapterProvider: Provider = {
 					provide: LOCALIZATION_ADAPTER,
-					useFactory: (options: NecordLocalizationOptions) => options.adapter,
+					// Nest omits extras from forRoot options but keeps the async factory result.
+					useFactory: (options: Partial<NecordLocalizationOptions>) =>
+						options.adapter ?? extras.adapter,
 					inject: [MODULE_OPTIONS_TOKEN]
 				};
 
