@@ -1,13 +1,7 @@
 import { Context, createCommandGroupDecorator, SlashCommandContext, Subcommand } from 'necord';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
-import {
-	CurrentTranslate,
-	DefaultLocalizationAdapter,
-	LOCALIZATION_ADAPTER,
-	localizationMapByKey,
-	TranslationFn
-} from '../src/index.js';
+import { CurrentTranslate, localizationMapByKey, TranslationFn } from '../src/index.js';
 import { createApplication } from './application.local-spec.js';
 
 const PingCommands = createCommandGroupDecorator({
@@ -18,11 +12,6 @@ const PingCommands = createCommandGroupDecorator({
 @Injectable()
 @PingCommands()
 class Localization {
-	public constructor(
-		@Inject(LOCALIZATION_ADAPTER)
-		private readonly localizationAdapter: DefaultLocalizationAdapter
-	) {}
-
 	@Subcommand({
 		name: 'ping',
 		description: 'Pong!',
@@ -36,17 +25,6 @@ class Localization {
 		const message = t('commands.ping.description');
 		return interaction.reply(message);
 	}
-
-	// @NameTranslations('commands.ping.name')
-	// @DescriptionTranslations('commands.ping.description')
-	// @SlashCommand({ name: 'ping', description: 'Pong!' })
-	// public ping(@Context() [interaction]: SlashCommandContext) {
-	// 	const message = this.localizationAdapter.getTranslation(
-	// 		'commands.ping.description',
-	// 		interaction.locale
-	// 	);
-	// 	return interaction.reply(message);
-	// }
 }
 
 void createApplication(Localization);
