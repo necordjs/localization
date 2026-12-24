@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import { CommandsService } from 'necord';
 import { Test } from '@nestjs/testing';
 
@@ -44,4 +45,34 @@ describe('NecordLocalizationModule', () => {
 			await module.close();
 		}
 	});
+
+	it.each(['forRoot', 'forRootAsync'])(
+		'injects the adapter into providers of other modules with %s',
+		async method => {
+			@Injectable()
+			class Consumer {
+				public constructor(
+					@Inject(LOCALIZATION_ADAPTER)
+					public readonly adapter: DefaultLocalizationAdapter
+				) {}
+			}
+
+			const adapter = new DefaultLocalizationAdapter({ locales: {} });
+			const options = { adapter, resolvers: UserResolver };
+			const localization =
+				method === 'forRoot'
+					? NecordLocalizationModule.forRoot(options)
+					: NecordLocalizationModule.forRootAsync({ useFactory: async () => options });
+			const module = await Test.createTestingModule({
+				imports: [localization],
+				providers: [Consumer]
+			})
+				.useMocker(token => {
+					if (token === CommandsService) return { getCommands: () => [] };
+				})
+				.compile();
+
+			expect(module.get(Consumer).adapter).toBe(adapter);
+		}
+	);
 });
